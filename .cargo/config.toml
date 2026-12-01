@@ -1,0 +1,2 @@
+[alias]
+input = "run --quiet --bin fetch --"
