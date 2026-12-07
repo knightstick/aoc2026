@@ -48,18 +48,21 @@ fn walk_input(input_list: &Vec<LightInput>) -> HashMap<u32, HashSet<u32>> {
 }
 
 fn find_middle(grid: &mut Grid) {
-    for (&id, _) in grid {
-        if conns.len() != 4 {
-            // Delete it from this HashMap
-            grid.remove(&id);
-            // Remove it from all connections
-            for mut conns in grid.values() {
-                conns.remove(id);
-            }
+    while grid.len() > 1 {
+        println!("grid len: {}", grid.len());
+
+        // Get all elems with < 4 connections
+        let edges: Vec<_> = grid
+            .iter()
+            .filter(|&(&k, conns)| conns.len() < 4)
+            .map(|(&k, v)| k)
+            .collect();
+
+        // Remove all the edges
+        for edge in edges {
+            grid.remove(&edge);
         }
     }
-
-    todo!()
 }
 
 fn part1(input: &str) -> u32 {
