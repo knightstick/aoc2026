@@ -49,18 +49,24 @@ fn walk_input(input_list: &Vec<LightInput>) -> HashMap<u32, HashSet<u32>> {
 
 fn find_middle(grid: &mut Grid) {
     while grid.len() > 1 {
-        println!("grid len: {}", grid.len());
-
         // Get all elems with < 4 connections
-        let edges: Vec<_> = grid
+        let edge_lights: Vec<_> = grid
             .iter()
             .filter(|&(&k, conns)| conns.len() < 4)
             .map(|(&k, v)| k)
             .collect();
 
+        if edge_lights.is_empty() {
+            panic!("run out of edges")
+        }
+
         // Remove all the edges
-        for edge in edges {
+        for edge in edge_lights {
             grid.remove(&edge);
+            // Remove the now-missing light from all conns
+            for conns in grid.values_mut() {
+                conns.remove(&edge);
+            }
         }
     }
 }
@@ -68,8 +74,6 @@ fn find_middle(grid: &mut Grid) {
 fn part1(input: &str) -> u32 {
     let input_list = parse_input(input);
     let mut grid: Grid = walk_input(&input_list);
-
-    dbg!(grid.get(&6));
 
     find_middle(&mut grid);
 
